@@ -2,9 +2,10 @@
 
 Emacs integration for [[https://herdr.dev][Herdr]], a tmux-like terminal multiplexer for AI coding agents.
 
-Herdr's full TUI, mouse UI included, runs in one [[https://github.com/dakra/ghostel][Ghostel]] buffer. Emacs adds the
-few things the mouse is slow at. Everything goes through the =herdr= CLI; the raw socket
-API is never used.
+Herdr's full TUI, mouse UI included, runs in one [[https://github.com/dakra/ghostel][Ghostel]] buffer, and each agent
+can also run in a Ghostel buffer of its own. Emacs adds the things the mouse is slow at:
+a menu, pickers, a mode-line count and sending code. Everything goes through the =herdr=
+CLI; the raw socket API is never used.
 
 * What you get
 
@@ -22,22 +23,6 @@ API is never used.
   own =*herdr: <session>*= buffer, with a clickable, attention-sorted strip of all
   agents in the header line and a live agent list (=herdr-agents=).
 
-Two ways to work with it:
-
-- *TUI in a window.* Keep =*herdr*= in a dedicated window (see Window placement) and
-  use Emacs for the shortcuts: the menu to start an agent for the project you are
-  editing, the picker or =b= to jump to whoever is blocked, =r= / =R= to send code from
-  the buffer you are in.
-
-  [[file:screenshots/tui-in-a-window.png]]
-
-- *Agents as buffers.* Set =herdr-agent-display= to ='buffer= and skip the sidebar: every
-  agent is an ordinary Emacs buffer you reach with =herdr-last-agent=, the header
-  strip, the picker or the agent list, and the mode-line still tells you when someone
-  is waiting. The TUI stays available alongside for layout and mouse work.
-
-  [[file:screenshots/agents-as-buffers.png]]
-
 * Requirements
 
 - Emacs 29.1+ (transient is built in)
@@ -47,6 +32,17 @@ Two ways to work with it:
 
 * Install
 
+There are two ways to work with it. Pick one block; both can be changed later through
+=herdr-agent-display=.
+
+** TUI in a window
+
+Keep =*herdr*= in a dedicated window and use Emacs for the shortcuts: the menu to start
+an agent for the project you are editing, the picker or =b= to jump to whoever is
+blocked, =r= / =R= to send code from the buffer you are in.
+
+[[file:screenshots/tui-in-a-window.png]]
+
 #+begin_src emacs-lisp
 (use-package herdr
   :vc (:url "https://github.com/baongoc124/emacs-herdr")
@@ -54,8 +50,41 @@ Two ways to work with it:
   :custom ((herdr-menu-key "C-9")
            ;; Opt in: rewrites existing workspace/tab names on the server.
            (herdr-sync-workspace-labels 'project)
+           (herdr-sync-tab-labels t))
+  :config
+  ;; A dedicated window for the TUI: 60% of the frame at the right edge.
+  (add-to-list 'display-buffer-alist
+               '("\\`\\*herdr\\*"
+                 (display-buffer-reuse-window display-buffer-in-direction)
+                 (direction . rightmost)
+                 (window-width . 0.6)
+                 (dedicated . t)
+                 (body-function . select-window))))
+#+end_src
+
+** Agents as buffers
+
+Skip the sidebar: every agent is an ordinary Emacs buffer you reach with
+=herdr-last-agent=, the header strip, the picker or the agent list, and the mode-line
+still tells you when someone is waiting. The TUI stays available alongside for layout
+and mouse work.
+
+[[file:screenshots/agents-as-buffers.png]]
+
+#+begin_src emacs-lisp
+(use-package herdr
+  :vc (:url "https://github.com/baongoc124/emacs-herdr")
+  :hook (after-init . herdr-mode)
+  :custom ((herdr-menu-key "C-9")
+           (herdr-agent-display 'buffer)
+           ;; Menu key twice: the agent list instead of the TUI.
+           (herdr-menu-repeat-command #'herdr-agents)
+           ;; Opt in: rewrites existing workspace/tab names on the server.
+           (herdr-sync-workspace-labels 'project)
            (herdr-sync-tab-labels t)))
 #+end_src
+
+** Notes
 
 Or from a checkout with =:load-path "~/builds/emacs-herdr"=.
 
@@ -169,19 +198,9 @@ seen for the first time, and the first poll after Emacs starts, do not notify.
 ** Window placement
 
 The package displays =*herdr*= in the current window; use =display-buffer-alist= for
-anything else. A dedicated main window taking 60% of the frame at the right edge:
-
-#+begin_src emacs-lisp
-(add-to-list 'display-buffer-alist
-             '("\\`\\*herdr\\*"
-               (display-buffer-reuse-window display-buffer-in-direction)
-               (direction . rightmost)
-               (window-width . 0.6)
-               (dedicated . t)
-               (body-function . select-window)))
-#+end_src
-
-=dedicated= keeps other =display-buffer= calls from reusing the window.
+anything else. The "TUI in a window" block under Install gives it a dedicated window
+taking 60% of the frame at the right edge; =dedicated= keeps other =display-buffer=
+calls from reusing the window.
 | =herdr-workspace-label-function=  | =identity= | Map the project name to the label, e.g. strip a prefix    |
 
 Example:
