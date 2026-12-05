@@ -33,7 +33,30 @@ CLI; the raw socket API is never used.
 * Install
 
 There are two ways to work with it. Pick one block; both can be changed later through
-=herdr-agent-display=.
+=herdr-agent-display=. The first one fits Emacs best.
+
+** Agents as buffers
+
+The Emacs way: every agent is an ordinary buffer, so window rules, buffer switching
+and your own keybindings apply to agents like to anything else. Skip the sidebar and
+reach an agent with =herdr-last-agent=, the header strip, the picker or the agent list;
+the mode-line still tells you when someone is waiting. The TUI stays available
+alongside for layout and mouse work.
+
+[[file:screenshots/agents-as-buffers.png]]
+
+#+begin_src emacs-lisp
+(use-package herdr
+  :vc (:url "https://github.com/baongoc124/emacs-herdr")
+  :hook (after-init . herdr-mode)
+  :custom ((herdr-menu-key "C-9")
+           (herdr-agent-display 'buffer)
+           ;; Menu key twice: the agent list instead of the TUI.
+           (herdr-menu-repeat-command #'herdr-agents)
+           ;; Opt in: rewrites existing workspace/tab names on the server.
+           (herdr-sync-workspace-labels 'project)
+           (herdr-sync-tab-labels t)))
+#+end_src
 
 ** TUI in a window
 
@@ -60,28 +83,6 @@ blocked, =r= / =R= to send code from the buffer you are in.
                  (window-width . 0.6)
                  (dedicated . t)
                  (body-function . select-window))))
-#+end_src
-
-** Agents as buffers
-
-Skip the sidebar: every agent is an ordinary Emacs buffer you reach with
-=herdr-last-agent=, the header strip, the picker or the agent list, and the mode-line
-still tells you when someone is waiting. The TUI stays available alongside for layout
-and mouse work.
-
-[[file:screenshots/agents-as-buffers.png]]
-
-#+begin_src emacs-lisp
-(use-package herdr
-  :vc (:url "https://github.com/baongoc124/emacs-herdr")
-  :hook (after-init . herdr-mode)
-  :custom ((herdr-menu-key "C-9")
-           (herdr-agent-display 'buffer)
-           ;; Menu key twice: the agent list instead of the TUI.
-           (herdr-menu-repeat-command #'herdr-agents)
-           ;; Opt in: rewrites existing workspace/tab names on the server.
-           (herdr-sync-workspace-labels 'project)
-           (herdr-sync-tab-labels t)))
 #+end_src
 
 ** Notes
