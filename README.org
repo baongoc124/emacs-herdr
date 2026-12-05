@@ -28,10 +28,15 @@ Two ways to work with it:
   use Emacs for the shortcuts: the menu to start an agent for the project you are
   editing, the picker or =b= to jump to whoever is blocked, =r= / =R= to send code from
   the buffer you are in.
+
+  [[file:screenshots/tui-in-a-window.png]]
+
 - *Agents as buffers.* Set =herdr-agent-display= to ='buffer= and skip the sidebar: every
   agent is an ordinary Emacs buffer you reach with =herdr-last-agent=, the header
   strip, the picker or the agent list, and the mode-line still tells you when someone
   is waiting. The TUI stays available alongside for layout and mouse work.
+
+  [[file:screenshots/agents-as-buffers.png]]
 
 * Requirements
 
